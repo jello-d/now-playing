@@ -294,9 +294,28 @@ def _bands_for(m):
     the actual acoustic output by +1.7 s (YouTube Music) to +8.0 s (Default
     Media Receiver), so a reconstructed cast spectrum could not be synced from
     position anyway without a per-path delay nobody can measure in
-    production."""
+    production.
+
+    THE SAME ARGUMENT RETIRES A PAUSED TRACK, and this function reasoned it
+    through for the cast case only. The capture is the DEFAULT SINK'S MONITOR,
+    which carries every application on the box, not this player. So a paused
+    track with a video call, a browser tab or a game making noise published
+    that other audio as if it were the track on the card: a live meter under a
+    paused title, describing sound the track is not making. Observed
+    2026-10-30 with a Google Meet running, 18 of 24 bands live against a
+    paused song.
+
+    ZEROS, NOT None, because the two already mean different things here and
+    the distinction is load bearing. None is band_count 0, "no spectrum
+    AVAILABLE", which is the honest answer while casting because this box
+    genuinely has no PCM for that track. Paused is different: the spectrum is
+    available and the track's contribution to it is SILENCE, which the
+    contract says to publish as zeros. Keeping the two apart is what lets a
+    consumer tell "cannot know" from "nothing playing"."""
     if _spectrum is None or m.get("source") != "local":
         return None
+    if m.get("status") != "playing":
+        return [0.0] * _spectrum.bands_n
     return _spectrum.read()
 
 

@@ -272,21 +272,37 @@ d._shutdown.clear()
 # on the device, so there is no local PCM; publishing the sink monitor against
 # a cast track would describe audio the listener is not hearing.
 class FakeSpec:
-    def __init__(self, bands): self.b = bands
+    def __init__(self, bands):
+        self.b = bands
+        self.bands_n = len(bands)
     def read(self): return list(self.b)
+PLAYING = {"source": "local", "status": "playing"}
 d._spectrum = FakeSpec([0.1, 0.5, 0.9])
-assert d._bands_for({"source": "local"}) == [0.1, 0.5, 0.9]
-assert d._bands_for({"source": "cast"}) is None, \
+assert d._bands_for(PLAYING) == [0.1, 0.5, 0.9]
+assert d._bands_for({"source": "cast", "status": "playing"}) is None, \
     "bands published for a CAST source (the audio is not local)"
-# SILENCE STILL PUBLISHES BANDS. An empty band array means "no spectrum" to a
-# consumer, and the waybar card answers that by falling back to its OWN capture
-# of this box's sink monitor, so blanking on silence hands rendering to a
-# second DSP mid-track. Decay smoothing already expresses silence as zeros.
+# A PAUSED TRACK MUST NOT PUBLISH THE ROOM, which is the same lie the cast gate
+# above refuses, one STATE over rather than one source over. The capture is the
+# default sink's MONITOR, so it carries every application on the box; observed
+# 2026-10-30 with a Google Meet running, 18 of 24 bands live under a paused
+# song, so the card showed the CALL as the track's own meter.
+# ZEROS, NOT None: None is band_count 0, "no spectrum AVAILABLE", which is the
+# cast answer. Paused means the spectrum is available and this track's
+# contribution to it is SILENCE. A consumer has to be able to tell those apart.
+PAUSED = {"source": "local", "status": "paused"}
+IDLE = {"source": "local", "status": "idle"}
+assert d._bands_for(PAUSED) == [0.0, 0.0, 0.0], \
+    "a PAUSED track published live sink audio as its own spectrum"
+assert d._bands_for(IDLE) == [0.0, 0.0, 0.0], \
+    "an IDLE source published live sink audio as its own spectrum"
+# SILENCE STILL PUBLISHES BANDS while PLAYING. An empty band array means "no
+# spectrum" to a consumer, so blanking a quiet passage would read as the cast
+# case. Decay smoothing already expresses silence as zeros.
 d._spectrum = FakeSpec([0.0, 0.0, 0.0])
-assert d._bands_for({"source": "local"}) == [0.0, 0.0, 0.0], \
+assert d._bands_for(PLAYING) == [0.0, 0.0, 0.0], \
     "silence blanked the band array instead of publishing zeros"
 d._spectrum = None
-assert d._bands_for({"source": "local"}) is None
+assert d._bands_for(PLAYING) is None
 
 
 # NO SOURCE publishes a complete IDLE frame, not a stale one.
