@@ -337,7 +337,7 @@ DPID=$!
 sleep 4                        # first run, its death, and a restart or two
 kill $DPID 2>/dev/null; wait $DPID 2>/dev/null
 
-runs=$(wc -l < "$T/runs" 2>/dev/null || echo 0)
+runs=$(wc -l 2>/dev/null < "$T/runs" || echo 0)
 [ "$runs" -ge 2 ] || fail "follower not restarted after it exited (runs=$runs)"
 grep -q 'follower exited' "$T/daemon.err" \
   || fail "the follower's death was not reported: $(cat "$T/daemon.err")"
