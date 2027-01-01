@@ -7,7 +7,7 @@
 . "$(dirname "$0")/harness_lib"
 harness_init cli
 
-command -v python3 >/dev/null 2>&1 || skip "python3 absent"
+dep_have cmd python3
 
 NP="$HERE/libexec/now-playing"
 mkdir -p "$T/cfg/now-playing"

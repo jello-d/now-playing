@@ -45,12 +45,15 @@ now-playing shm-info            # path, layout version, geometry, liveness
 ./setup.sh all        # both
 ./setup.sh check      # command + deps + venv + service; [OK]/[FAIL]
 ./setup.sh uninstall  # remove the links + the daemon (venv left)
+./setup.sh deps       # the system deps (share/deps), one per line
 ```
 
 `service` builds `~/.venvs/now-playing` (pychromecast only), writes a launcher
 that execs the venv python on the daemon, and enables the `--user` service.
-`playerctl` is a **system** binary (an apt/pkg dependency), not a venv dep:
-local playback needs no venv at all; the venv is only for the cast fallback.
+The **system** deps (`playerctl`, `parecord`, python3-venv) are
+`share/deps`, the only list: `check` probes it and a provisioner installs
+from it (grammar: shared-notes `_install-placement.md`, "setup.sh deps").
+The venv's own deps are `share/now-playing.reqs`.
 
 ## License
 

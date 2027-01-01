@@ -17,7 +17,7 @@
 . "$(dirname "$0")/harness_lib"
 harness_init lint
 
-command -v shellcheck >/dev/null 2>&1 || skip "shellcheck absent"
+dep_have cmd shellcheck
 
 # The file list is built as a real ARGUMENT LIST rather than a space-separated
 # string, so nothing depends on word-splitting an unquoted variable. It is done

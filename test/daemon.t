@@ -9,7 +9,7 @@
 . "$(dirname "$0")/harness_lib"
 harness_init daemon
 
-command -v python3 >/dev/null 2>&1 || skip "python3 absent"
+dep_have cmd python3
 
 # --- unit: the model functions, imported directly -------------------------
 XDG_RUNTIME_DIR=$T python3 - "$HERE" "$T" <<'EOF' \

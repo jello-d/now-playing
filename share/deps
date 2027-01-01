@@ -1,0 +1,26 @@
+# share/deps - now-playing's system deps, its ONLY list. `sh setup.sh deps`
+# prints it, `sh setup.sh check` probes it, and the tests read it (harness
+# `dep_have`), never a copy of the names. The venv's own deps are
+# share/now-playing.reqs. Grammar and rules: shared-notes
+# _install-placement.md, "setup.sh deps".
+#
+#   <scope> <kind> <arg> <pkg>      pkg `-`: no apt package provides it
+
+# --- runtime ---------------------------------------------------------------
+# local MPRIS: the daemon follows and drives players through playerctl
+runtime cmd playerctl playerctl
+# the spectrum: parecord on the default sink's monitor, found by pactl
+runtime cmd parecord pulseaudio-utils
+runtime cmd pactl    pulseaudio-utils
+# setup.sh service builds the daemon's venv: `python3 -m venv`, whose
+# ensurepip Ubuntu ships apart from python3
+runtime cmd python3   python3
+runtime py  ensurepip python3-venv
+
+# --- test ------------------------------------------------------------------
+# the frame, cli, daemon and spectrum tests drive the libs with python3
+test cmd python3 python3
+# spectrum.t runs the analyser, which needs numpy outside the venv too
+test py  numpy      python3-numpy
+# lint.t runs every shell file through shellcheck
+test cmd shellcheck shellcheck

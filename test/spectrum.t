@@ -17,8 +17,8 @@
 . "$(dirname "$0")/harness_lib"
 harness_init spectrum
 
-command -v python3 >/dev/null 2>&1 || skip "python3 absent"
-python3 -c 'import numpy' 2>/dev/null || skip "numpy absent"
+dep_have cmd python3
+dep_have py numpy
 
 python3 - "$HERE" <<'EOF' || fail "DSP assertions failed"
 import sys

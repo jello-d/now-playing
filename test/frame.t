@@ -8,7 +8,7 @@
 . "$(dirname "$0")/harness_lib"
 harness_init frame
 
-command -v python3 >/dev/null 2>&1 || skip "python3 absent"
+dep_have cmd python3
 
 XDG_RUNTIME_DIR=$T python3 - "$HERE" <<'EOF' || fail "frame assertions failed"
 import struct, sys, time

@@ -14,6 +14,7 @@
 #   ./setup.sh check       command + deps present, venv + service up; markers
 #   ./setup.sh test        run the in-repo suite (test/run)
 #   ./setup.sh version     the packaged version
+#   ./setup.sh deps        the system deps (share/deps), one per line
 #
 # POSIX sh, non-privileged. INSTALLS BY COPYING into a single payload tree at
 # ~/.local/share/now-playing (bin, libexec, man, venv), with bin and man links
@@ -60,9 +61,15 @@ _pay=$_shr/$PKG
 VENV=${NOW_PLAYING_VENV:-$_pay/venv}
 _oldvenv=$HOME/.venvs/$PKG
 
-DEPS="playerctl"          # the system MPRIS CLI the daemon shells out to
-DEPS_SOFT="python3"
 RC=0
+
+# --- deps: share/deps, probed through lib/deps_lib ------------------------
+# lib/deps_lib is the shared-notes canonical, vendored; the list is the only
+# copy of the names. deps_report renders it: a missing runtime dep FAILs,
+# a missing test dep WARNs, optional deps are counted, never probed.
+. "$_root/lib/deps_lib"
+# NOW_PLAYING_DEPS_LIST is a TEST seam (test/deps.t feeds a list it can fail).
+DEPS_LIST=${NOW_PLAYING_DEPS_LIST:-$_root/share/deps}
 
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
   _G=$(printf '\033[32m'); _R=$(printf '\033[31m')
@@ -247,14 +254,7 @@ do_check() {
   if [ -d "$_oldvenv" ]; then
     bad "the pre-payload venv survives at $_oldvenv (setup.sh service)"
   else ok "no stale pre-payload venv"; fi
-  for _d in $DEPS; do
-    if command -v "$_d" >/dev/null 2>&1; then ok "dep $_d present"
-    else warn "dep $_d absent (transport/MPRIS needs it)"; fi
-  done
-  for _d in $DEPS_SOFT; do
-    if command -v "$_d" >/dev/null 2>&1; then ok "dep $_d present"
-    else warn "dep $_d absent (a feature degrades)"; fi
-  done
+  deps_report "$DEPS_LIST" '  ' || RC=1
   if [ -e "$_bin/now-playing" ]; then
     # The launcher is GENERATED, not a symlink, so readlink cannot audit it:
     # compare it byte-for-byte with what `service` would write right now. A
@@ -338,7 +338,7 @@ do_check() {
   fi
 }
 
-_U="usage: setup.sh [install|service|all|uninstall|check|test|version]"
+_U="usage: setup.sh [install|service|all|uninstall|check|test|version|deps]"
 case "${1:-install}" in
   install)   do_install ;;
   service)   do_service ;;
@@ -347,6 +347,10 @@ case "${1:-install}" in
   check)     do_check; exit "$RC" ;;
   test)      exec sh "$_root/test/run" ;;
   version)   echo "$PKG $VERSION" ;;
+  deps)      [ "$#" -le 1 ] || {
+               echo "setup.sh: deps takes no option ('$2'): one list" >&2
+               exit 1; }
+             deps_lines < "$DEPS_LIST" ;;
   -h|--help|help) echo "$_U" ;;
   *) echo "setup.sh: unknown command '${1:-}'" >&2; echo "$_U" >&2; exit 2 ;;
 esac
