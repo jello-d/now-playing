@@ -46,6 +46,7 @@ now-playing shm-info            # path, layout version, geometry, liveness
 ./setup.sh check      # command + deps + venv + service; [OK]/[FAIL]
 ./setup.sh uninstall  # remove the links + the daemon (venv left)
 ./setup.sh deps       # the system deps (share/deps), one per line
+./setup.sh deps install # install the missing ones (sudo apt-get)
 ```
 
 `service` builds `~/.venvs/now-playing` (pychromecast only), writes a launcher
